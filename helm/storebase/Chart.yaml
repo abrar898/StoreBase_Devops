@@ -1,0 +1,16 @@
+apiVersion: v2
+name: storebase
+description: A Helm chart for StoreBase - Self-Hosted Cloud Storage System
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - storage
+  - cloud
+  - file-management
+home: https://github.com/abrar898/StoreBase
+sources:
+  - https://github.com/abrar898/StoreBase
+maintainers:
+  - name: StoreBase Team
+    email: support@storebase.example.com

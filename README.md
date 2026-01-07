@@ -5,7 +5,27 @@
   <img src="https://img.shields.io/badge/Node.js-Express-green?style=for-the-badge&logo=node.js" alt="Node.js" />
   <img src="https://img.shields.io/badge/MongoDB-Database-green?style=for-the-badge&logo=mongodb" alt="MongoDB" />
   <img src="https://img.shields.io/badge/TypeScript-Typed-blue?style=for-the-badge&logo=typescript" alt="TypeScript" />
+  <br/>
+  <img src="https://img.shields.io/badge/Docker-Ready-2496ED?style=for-the-badge&logo=docker" alt="Docker" />
+  <img src="https://img.shields.io/badge/Kubernetes-Supported-326CE5?style=for-the-badge&logo=kubernetes" alt="Kubernetes" />
+  <img src="https://img.shields.io/badge/CI/CD-GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions" alt="CI/CD" />
+  <img src="https://img.shields.io/badge/Monitoring-Prometheus-E6522C?style=for-the-badge&logo=prometheus" alt="Monitoring" />
 </div>
+
+## 🚀 Quick Deploy
+
+**Choose your deployment method:**
+
+- 🐳 **[Docker Compose](QUICKSTART.md)** - Get started in 5 minutes
+- ☸️ **[Kubernetes](DEVOPS.md#kubernetes-deployment)** - Production-grade orchestration
+- 📦 **[Helm Chart](DEVOPS.md#deploy-with-helm)** - Simplified K8s deployment
+- 💻 **[Local Development](#-quick-start-guide)** - Traditional setup
+
+```bash
+# Quick start with Docker
+./deploy.sh production up
+```
+
 
 ## 📖 Overview
 
@@ -203,6 +223,48 @@ StoreBase/
 ### Admin
 - `GET /api/admin/stats` - System-wide statistics
 - `GET /api/admin/users` - User management
+
+---
+
+
+---
+
+## 🐳 DevOps & Deployment
+
+StoreBase is production-ready with comprehensive DevOps tooling:
+
+### 📚 Documentation
+- **[Quick Start Guide](QUICKSTART.md)** - Get running in 5 minutes with Docker
+- **[DevOps Guide](DEVOPS.md)** - Complete deployment and operations documentation
+
+### 🛠️ Available Tools
+- **Docker & Docker Compose** - Containerized deployment
+- **Kubernetes Manifests** - Production orchestration
+- **Helm Charts** - Simplified K8s deployment
+- **CI/CD Pipeline** - Automated testing and deployment with GitHub Actions
+- **Monitoring Stack** - Prometheus + Grafana
+- **Nginx Reverse Proxy** - Production-ready load balancing
+
+### 🚀 Quick Commands
+
+```bash
+# Start with Docker Compose
+make up
+
+# Development mode with hot-reload
+make dev
+
+# Enable monitoring
+make monitoring-up
+
+# Deploy to Kubernetes
+make k8s-deploy
+
+# Run health checks
+make health
+```
+
+See [DEVOPS.md](DEVOPS.md) for complete documentation.
 
 ---
 
