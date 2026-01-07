@@ -34,12 +34,16 @@ if ! command -v docker &> /dev/null; then
 fi
 print_success "Docker is installed"
 
-# Check if Docker Compose is installed
-if ! command -v docker-compose &> /dev/null && ! docker compose version &> /dev/null; then
+# Determine which docker compose command to use
+if command -v docker-compose &> /dev/null; then
+    DOCKER_COMPOSE_CMD="docker-compose"
+elif docker compose version &> /dev/null; then
+    DOCKER_COMPOSE_CMD="docker compose"
+else
     print_error "Docker Compose is not installed. Please install Docker Compose first."
     exit 1
 fi
-print_success "Docker Compose is installed"
+print_success "Docker Compose is installed ($DOCKER_COMPOSE_CMD)"
 
 # Check if .env file exists
 if [ ! -f .env ]; then
@@ -66,11 +70,31 @@ else
     print_info "Using production configuration"
 fi
 
+# Function to run docker compose with permission handling
+run_compose() {
+    local cmd="$DOCKER_COMPOSE_CMD -f $COMPOSE_FILE $@"
+    
+    # Try running without sudo first
+    if $cmd; then
+        return 0
+    else
+        local exit_code=$?
+        # Check if it was a permission error (usually 1 or 126/127 depending on context)
+        # But we'll just try sudo if the first attempt failed
+        print_info "Command failed. Trying with sudo..."
+        if sudo $cmd; then
+            return 0
+        else
+            return $exit_code
+        fi
+    fi
+}
+
 # Execute the action
 case $ACTION in
     up)
         print_info "Starting services..."
-        docker-compose -f $COMPOSE_FILE up -d
+        run_compose up -d
         print_success "Services started successfully!"
         echo ""
         print_info "Access the application at:"
@@ -80,25 +104,25 @@ case $ACTION in
         ;;
     down)
         print_info "Stopping services..."
-        docker-compose -f $COMPOSE_FILE down
+        run_compose down
         print_success "Services stopped successfully!"
         ;;
     restart)
         print_info "Restarting services..."
-        docker-compose -f $COMPOSE_FILE restart
+        run_compose restart
         print_success "Services restarted successfully!"
         ;;
     logs)
-        docker-compose -f $COMPOSE_FILE logs -f
+        run_compose logs -f
         ;;
     build)
         print_info "Building images..."
-        docker-compose -f $COMPOSE_FILE build --no-cache
+        run_compose build --no-cache
         print_success "Images built successfully!"
         ;;
     clean)
         print_info "Cleaning up..."
-        docker-compose -f $COMPOSE_FILE down -v
+        run_compose down -v
         print_success "Cleanup completed!"
         ;;
     *)

@@ -52,10 +52,19 @@ else
     echo -e "${RED}✗ Unhealthy${NC}"
 fi
 
+# Determine which docker compose command to use
+if command -v docker-compose &> /dev/null; then
+    DOCKER_COMPOSE_CMD="docker-compose"
+elif docker compose version &> /dev/null; then
+    DOCKER_COMPOSE_CMD="docker compose"
+else
+    DOCKER_COMPOSE_CMD="docker-compose" # Fallback
+fi
+
 echo ""
 echo "📊 Container Status:"
 echo ""
-docker-compose ps
+$DOCKER_COMPOSE_CMD ps
 
 echo ""
 echo "💾 Disk Usage:"

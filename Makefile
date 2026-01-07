@@ -10,6 +10,11 @@ COMPOSE_FILE := docker-compose.yml
 COMPOSE_DEV_FILE := docker-compose.dev.yml
 COMPOSE_MONITORING_FILE := docker-compose.monitoring.yml
 
+# Detect docker compose command and handle permissions
+DOCKER_COMPOSE := $(shell if command -v docker-compose >/dev/null 2>&1; then echo "docker-compose"; else echo "docker compose"; fi)
+# Wrapper to try sudo if command fails
+COMPOSE_CMD = $(shell if $(DOCKER_COMPOSE) version >/dev/null 2>&1; then echo "$(DOCKER_COMPOSE)"; else echo "sudo $(DOCKER_COMPOSE)"; fi)
+
 help: ## Show this help message
 	@echo 'Usage: make [target]'
 	@echo ''
@@ -18,54 +23,54 @@ help: ## Show this help message
 
 # Development
 dev-up: ## Start development environment
-	docker-compose -f $(COMPOSE_DEV_FILE) up -d
+	$(COMPOSE_CMD) -f $(COMPOSE_DEV_FILE) up -d
 	@echo "Development environment started!"
 	@echo "Frontend: http://localhost:3000"
 	@echo "Backend: http://localhost:5000"
 
 dev-down: ## Stop development environment
-	docker-compose -f $(COMPOSE_DEV_FILE) down
+	$(COMPOSE_CMD) -f $(COMPOSE_DEV_FILE) down
 
 dev-logs: ## View development logs
-	docker-compose -f $(COMPOSE_DEV_FILE) logs -f
+	$(COMPOSE_CMD) -f $(COMPOSE_DEV_FILE) logs -f
 
 # Production
 up: ## Start production environment
-	docker-compose -f $(COMPOSE_FILE) up -d
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) up -d
 	@echo "Production environment started!"
 
 down: ## Stop production environment
-	docker-compose -f $(COMPOSE_FILE) down
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) down
 
 restart: ## Restart production environment
-	docker-compose -f $(COMPOSE_FILE) restart
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) restart
 
 logs: ## View production logs
-	docker-compose -f $(COMPOSE_FILE) logs -f
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) logs -f
 
 # Build
 build: ## Build Docker images
-	docker-compose -f $(COMPOSE_FILE) build --no-cache
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) build --no-cache
 
 build-dev: ## Build development Docker images
-	docker-compose -f $(COMPOSE_DEV_FILE) build --no-cache
+	$(COMPOSE_CMD) -f $(COMPOSE_DEV_FILE) build --no-cache
 
 # Monitoring
 monitoring-up: ## Start monitoring stack
 	docker network create storebase-network 2>/dev/null || true
-	docker-compose -f $(COMPOSE_MONITORING_FILE) up -d
+	$(COMPOSE_CMD) -f $(COMPOSE_MONITORING_FILE) up -d
 	@echo "Monitoring stack started!"
 	@echo "Prometheus: http://localhost:9090"
 	@echo "Grafana: http://localhost:3001 (admin/admin)"
 
 monitoring-down: ## Stop monitoring stack
-	docker-compose -f $(COMPOSE_MONITORING_FILE) down
+	$(COMPOSE_CMD) -f $(COMPOSE_MONITORING_FILE) down
 
 # Maintenance
 clean: ## Clean up containers and volumes
-	docker-compose -f $(COMPOSE_FILE) down -v
-	docker-compose -f $(COMPOSE_DEV_FILE) down -v
-	docker-compose -f $(COMPOSE_MONITORING_FILE) down -v
+	$(COMPOSE_CMD) -f $(COMPOSE_FILE) down -v
+	$(COMPOSE_CMD) -f $(COMPOSE_DEV_FILE) down -v
+	$(COMPOSE_CMD) -f $(COMPOSE_MONITORING_FILE) down -v
 	@echo "Cleanup completed!"
 
 prune: ## Remove all unused Docker resources
@@ -136,7 +141,7 @@ dev: dev-up ## Start development environment (alias)
 stop: down ## Stop production environment (alias)
 
 status: ## Show status of all services
-	docker-compose ps
+	$(COMPOSE_CMD) ps
 	@echo ""
 	@echo "Docker containers:"
 	docker ps -a | grep storebase
